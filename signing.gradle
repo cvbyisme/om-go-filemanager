@@ -1,42 +1,25 @@
+// Release signing must use the injected personal key; never fall back to the shared debug key.
 android {
     signingConfigs {
-        def defaultStoreFile = rootProject.file('keystore/openmanager.jks')
-        def defaultStorePassword = 'openmanager'
-        def defaultKeyAlias = 'openmanager'
-        def defaultKeyPassword = 'openmanager'
-
         release {
-            def properties
-            def propertiesFile = rootProject.file('signing.properties')
-            if (propertiesFile.exists()) {
-                properties = new Properties()
-                properties.load(propertiesFile.newDataInputStream())
-            }
-            def getString = { String propertyName, String environmentName ->
-                return properties?.get(propertyName) ?: System.getenv(environmentName)
-            }
-
-            def storeFilePath = getString('storeFile', 'STORE_FILE')
-            if (storeFilePath && rootProject.file(storeFilePath).exists()) {
-                storeFile rootProject.file(storeFilePath)
-                storePassword getString('storePassword', 'STORE_PASSWORD')
-                keyAlias getString('keyAlias', 'KEY_ALIAS')
-                keyPassword getString('keyPassword', 'KEY_PASSWORD')
-            } else if (defaultStoreFile.exists()) {
-                storeFile defaultStoreFile
-                storePassword defaultStorePassword
-                keyAlias defaultKeyAlias
-                keyPassword defaultKeyPassword
+            def keyFile = rootProject.file('release.keystore')
+            def storePass = System.getenv('RELEASE_STORE_PASSWORD')
+            def alias = System.getenv('RELEASE_KEY_ALIAS')
+            def keyPass = System.getenv('RELEASE_KEY_PASSWORD')
+            if (keyFile.isFile() && storePass && alias && keyPass) {
+                storeFile keyFile
+                storePassword storePass
+                keyAlias alias
+                keyPassword keyPass
             }
         }
-
         debug {
-            // Share the same permanent project key for debug so installs/updates never conflict
+            def defaultStoreFile = rootProject.file('keystore/openmanager.jks')
             if (defaultStoreFile.exists()) {
                 storeFile defaultStoreFile
-                storePassword defaultStorePassword
-                keyAlias defaultKeyAlias
-                keyPassword defaultKeyPassword
+                storePassword 'openmanager'
+                keyAlias 'openmanager'
+                keyPassword 'openmanager'
             }
         }
     }
