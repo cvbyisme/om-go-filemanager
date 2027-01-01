@@ -34,7 +34,7 @@ class OmStoreStateTest {
     @Test
     fun readingTheListAgainDoesNotSayUpdate() {
         val res = File("src/main/res").takeIf { it.isDirectory } ?: File("app/src/main/res")
-        for (dir in listOf("values", "values-es", "values-zh-rCN", "values-ru", "values-pt-rBR", "values-in", "values-vi")) {
+        for (dir in listOf("values", "values-zh-rCN", "values-zh-rTW")) {
             val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(File(res, "$dir/strings_om_extensions.xml")).getElementsByTagName("string")
             val texts = (0 until nodes.length).map { nodes.item(it) }

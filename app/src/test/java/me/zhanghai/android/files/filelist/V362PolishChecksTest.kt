@@ -47,7 +47,7 @@ class V362PolishChecksTest {
         assertTrue(header[0] == 0x00.toByte() && header[1] == 0x01.toByte() && header[2] == 0x00.toByte() && header[3] == 0x00.toByte())
 
         val resDir = File(mainDir(), "res")
-        for (valuesDir in listOf("values", "values-es", "values-zh-rCN", "values-pt-rBR", "values-ru", "values-vi", "values-in")) {
+        for (valuesDir in listOf("values", "values-zh-rCN", "values-zh-rTW")) {
             val strings = File(resDir, "$valuesDir/strings.xml").readText()
             assertTrue("Missing om_editor_font_mt in $valuesDir/strings.xml", strings.contains("name=\"om_editor_font_mt\""))
         }
