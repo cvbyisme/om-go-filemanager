@@ -5,6 +5,7 @@
 
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-parcelize'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 apply from: '../signing.gradle'
 
@@ -39,14 +40,13 @@ android {
         buildConfig true
         resValues true
         viewBinding true
+        compose true
     }
     androidResources {
         generateLocaleConfig true
         // Only the languages OpenManager itself is translated into. Libraries ship ~85 locales of
         // their own strings; the extra ~50 only grew resources.arsc (the app is English there).
-        localeFilters += ['en', 'ar', 'bg', 'ca', 'cs', 'da', 'de', 'el', 'es', 'eu', 'fa', 'fi',
-                          'fr', 'gl', 'hu', 'in', 'is', 'it', 'iw', 'ja', 'ko', 'lt', 'nb', 'nl',
-                          'pl', 'pt-rBR', 'pt-rPT', 'ro', 'ru', 'tr', 'uk', 'vi', 'zh-rCN', 'zh-rTW']
+        localeFilters += ['en', 'zh-rCN', 'zh-rTW']
     }
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -89,11 +89,9 @@ android {
             // And the icons, texts and styles of the libraries that nothing uses. See res/raw/keep.xml.
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-plugins.pro'
-            if (signingConfigs.release.storeFile != null && signingConfigs.release.storeFile.exists()) {
-                signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
-            }
+            signingConfig signingConfigs.release
+            doFirst { rootProject.ext.verifyReleaseSigning() }
+
         }
     }
     // No Google-encrypted dependency metadata block in the APK or bundle (F-Droid, IzzyOnDroid).
@@ -472,6 +470,65 @@ tasks.configureEach { task ->
     }
 }
 
+// Validate credentials only for release packaging tasks; debug/unit-test CI can configure normally.
+def verifyReleaseSigning = {
+    def propertiesFile = rootProject.file('signing.properties')
+    def properties = new Properties()
+    if (propertiesFile.exists()) properties.load(propertiesFile.newDataInputStream())
+    def getValue = { String propertyName, String environmentName ->
+        properties.getProperty(propertyName) ?: System.getenv(environmentName)
+    }
+    def storePath = getValue('storeFile', 'STORE_FILE')
+    def store = storePath ? rootProject.file(storePath) : null
+    if (store == null || !store.isFile() || !getValue('storePassword', 'STORE_PASSWORD') ||
+            !getValue('keyAlias', 'KEY_ALIAS') || !getValue('keyPassword', 'KEY_PASSWORD')) {
+        throw new GradleException('Release signing is not configured; refusing to use a fallback key.')
+    }
+    signingConfigs.release.storeFile = store
+    signingConfigs.release.storePassword = getValue('storePassword', 'STORE_PASSWORD')
+    signingConfigs.release.keyAlias = getValue('keyAlias', 'KEY_ALIAS')
+    signingConfigs.release.keyPassword = getValue('keyPassword', 'KEY_PASSWORD')
+}
+tasks.configureEach { task ->
+    if (task.name.toLowerCase().contains('release') &&
+            (task.name.toLowerCase().contains('package') || task.name.toLowerCase().contains('bundle') ||
+                    task.name.toLowerCase().contains('assemble'))) {
+        task.doFirst { verifyReleaseSigning() }
+    }
+}
+
+// Validate release credentials only when a release artifact is requested.
+def verifyReleaseSigning = {
+    def file = rootProject.file('signing.properties')
+    def props = new Properties()
+    if (file.exists()) props.load(file.newDataInputStream())
+    def ciKeystore = rootProject.file('release.keystore')
+    if (ciKeystore.isFile() && System.getenv('RELEASE_KEYSTORE_BASE64')) {
+        props.setProperty('storeFile', ciKeystore.path)
+        props.setProperty('storePassword', System.getenv('RELEASE_STORE_PASSWORD') ?: System.getenv('STORE_PASSWORD') ?: '')
+        props.setProperty('keyAlias', System.getenv('RELEASE_KEY_ALIAS') ?: System.getenv('KEY_ALIAS') ?: '')
+        props.setProperty('keyPassword', System.getenv('RELEASE_KEY_PASSWORD') ?: System.getenv('KEY_PASSWORD') ?: '')
+    }
+    def value = { String key, String env -> props.getProperty(key) ?: System.getenv(env) }
+    def path = value('storeFile', 'STORE_FILE')
+    def store = path ? rootProject.file(path) : null
+    if (store == null || !store.isFile() || !value('storePassword', 'STORE_PASSWORD') ||
+            !value('keyAlias', 'KEY_ALIAS') || !value('keyPassword', 'KEY_PASSWORD')) {
+        throw new GradleException('Release signing is not configured; refusing fallback signing.')
+    }
+    def release = android.signingConfigs.release
+    release.storeFile = store
+    release.storePassword = value('storePassword', 'STORE_PASSWORD')
+    release.keyAlias = value('keyAlias', 'KEY_ALIAS')
+    release.keyPassword = value('keyPassword', 'KEY_PASSWORD')
+}
+tasks.configureEach { task ->
+    if (task.name.toLowerCase().contains('release') &&
+            (task.name.toLowerCase().contains('package') || task.name.toLowerCase().contains('bundle') || task.name.toLowerCase().contains('assemble'))) {
+        task.doFirst { verifyReleaseSigning() }
+    }
+}
+
 dependencies {
     // We need
     // https://github.com/bitfireAT/dav4jvm/commit/c1bc14348831bcdb00f3a6eec4859b81c7dc3728 , but we
@@ -506,6 +563,13 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlinx_coroutines_version"
 
     implementation 'androidx.activity:activity-ktx:1.13.0'
+    implementation platform('androidx.compose:compose-bom:2026.12.00')
+    implementation 'androidx.activity:activity-compose:1.13.1'
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.runtime:runtime'
+    implementation 'androidx.compose.material3:material3:1.5.0'
+    implementation 'androidx.compose.material:material-icons-extended:1.7.8'
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.core:core-ktx:1.19.1'
     // Installs the Baseline Profile (src/main/baseline-prof.txt) on phones that did not get the app from Play.

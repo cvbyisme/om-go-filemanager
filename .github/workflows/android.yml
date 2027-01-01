@@ -2,7 +2,7 @@ name: OpenManager CI
 
 on:
   push:
-    branches: [ master, main ]
+    branches: [ master, main, alpha ]
     tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
