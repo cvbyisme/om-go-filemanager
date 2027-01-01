@@ -116,6 +116,10 @@ jobs:
         path: /tmp/localsend/code.jar
 
     - name: Build Debug & Release APKs
+      env:
+        RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+        RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
       run: ./gradlew assembleDebug assembleRelease --stacktrace
 
     - name: Check that the APKs have what the plugins use
