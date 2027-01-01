@@ -292,6 +292,13 @@ open class FileListActivity : AppActivity() {
         if (savedInstanceState == null && moveToOwnTask()) return
 
         setContentView(R.layout.file_list_activity)
+        findViewById<android.view.ViewGroup>(R.id.activityRoot)?.let { root ->
+            root.removeAllViews()
+            androidx.compose.ui.platform.ComposeView(this).apply {
+                setContent { FileListComposeRoot() }
+                root.addView(this, android.view.ViewGroup.LayoutParams(-1, -1))
+            }
+        }
         val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
         statusBarHeight = if (resId > 0) resources.getDimensionPixelSize(resId) else (28 * resources.displayMetrics.density).toInt()
         val navResId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
