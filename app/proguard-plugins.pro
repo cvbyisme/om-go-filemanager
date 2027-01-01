@@ -10,6 +10,9 @@
 -keep class androidx.recyclerview.widget.LinearSnapHelper { *; }
 
 # From here on, what --rules writes.
+# Compose types are kept for dynamically loaded plugins as well as app bytecode.
+-keep class androidx.compose.runtime.internal.StabilityInferred { *; }
+-keep class kotlin.jvm.JvmField { *; }
 
 -keep class androidx.recyclerview.widget.GridLayoutManager {
     <init>(android.content.Context, int, int, boolean);
