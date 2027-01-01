@@ -605,6 +605,14 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     val selectableItemCount: Int
         get() = if (isAdded) adapter.selectableItemCount else 0
+    internal fun composeVisibleItems(): List<FileItem> = if (::adapter.isInitialized) {
+        (0 until adapter.itemCount).mapNotNull { adapter.getItemOrNull(it) }
+    } else emptyList()
+
+    internal fun observeComposeItems(observer: () -> Unit) {
+        viewModel.fileListLiveData.observe(viewLifecycleOwner) { observer() }
+        viewModel.currentPathLiveData.observe(viewLifecycleOwner) { observer() }
+    }
 
     fun handleSwipeToSelect(position: Int) {
         val file = adapter.getItemOrNull(position) ?: return

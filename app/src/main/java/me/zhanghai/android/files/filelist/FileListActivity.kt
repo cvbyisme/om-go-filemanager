@@ -295,7 +295,7 @@ open class FileListActivity : AppActivity() {
         findViewById<android.view.ViewGroup>(R.id.activityRoot)?.let { root ->
             root.removeAllViews()
             androidx.compose.ui.platform.ComposeView(this).apply {
-                setContent { FileListComposeRoot() }
+                setContent { FileListComposeRoot(this@FileListActivity) }
                 root.addView(this, android.view.ViewGroup.LayoutParams(-1, -1))
             }
         }
