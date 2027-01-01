@@ -609,9 +609,15 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         (0 until adapter.itemCount).mapNotNull { adapter.getItemOrNull(it) }
     } else emptyList()
 
-    internal fun observeComposeItems(observer: () -> Unit) {
-        viewModel.fileListLiveData.observe(viewLifecycleOwner) { observer() }
-        viewModel.currentPathLiveData.observe(viewLifecycleOwner) { observer() }
+    internal fun observeComposeItems(observer: () -> Unit): () -> Unit {
+        fun <T> observe(source: androidx.lifecycle.LiveData<T>): () -> Unit {
+            val subscription = androidx.lifecycle.Observer<T> { observer() }
+            source.observe(viewLifecycleOwner, subscription)
+            return { source.removeObserver(subscription) }
+        }
+        val removeItems = observe(viewModel.fileListLiveData)
+        val removePath = observe(viewModel.currentPathLiveData)
+        return { removeItems(); removePath() }
     }
 
     fun handleSwipeToSelect(position: Int) {

@@ -37,13 +37,12 @@ internal fun FileListComposeRoot(activity: FileListActivity) {
             path = activity.activeFragment.currentPath.toDisplayPath()
             files = activity.activeFragment.composeVisibleItems()
         }
-        activity.activeFragment.onPathOrStatsChanged = { _, _ -> refresh() }
-        activity.activeFragment.observeComposeItems(refresh)
+        val unsubscribe = activity.observeComposePanelItems(refresh)
         val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) refresh() }
         activity.lifecycle.addObserver(observer)
         onDispose {
             activity.lifecycle.removeObserver(observer)
-            activity.activeFragment.onPathOrStatsChanged = null
+            unsubscribe()
         }
     }
     MaterialTheme {

@@ -292,13 +292,6 @@ open class FileListActivity : AppActivity() {
         if (savedInstanceState == null && moveToOwnTask()) return
 
         setContentView(R.layout.file_list_activity)
-        findViewById<android.view.ViewGroup>(R.id.activityRoot)?.let { root ->
-            root.removeAllViews()
-            androidx.compose.ui.platform.ComposeView(this).apply {
-                setContent { FileListComposeRoot(this@FileListActivity) }
-                root.addView(this, android.view.ViewGroup.LayoutParams(-1, -1))
-            }
-        }
         val resId = resources.getIdentifier("status_bar_height", "dimen", "android")
         statusBarHeight = if (resId > 0) resources.getDimensionPixelSize(resId) else (28 * resources.displayMetrics.density).toInt()
         val navResId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
@@ -558,6 +551,25 @@ open class FileListActivity : AppActivity() {
         updateMainToolbarNavigationIcon()
         handleDemoIntent(intent)
         handleApktoolIntent(intent)
+        mountComposeFileList()
+    }
+
+    internal fun observeComposePanelItems(observer: () -> Unit): () -> Unit {
+        val removeA = fragmentA.observeComposeItems(observer)
+        val removeB = fragmentB.observeComposeItems(observer)
+        return { removeA(); removeB() }
+    }
+
+    private fun mountComposeFileList() {
+        // Keep the XML tree: toolbar bindings and both Fragment containers still own behavior.
+        // onPostCreate runs after the Fragment views have been created by onStart.
+        val host = findViewById<android.widget.FrameLayout>(R.id.panelsFrame)
+        host.addView(androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(
+                androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+            setContent { FileListComposeRoot(this@FileListActivity) }
+        }, android.widget.FrameLayout.LayoutParams(-1, -1))
     }
 
     override fun onResume() {
