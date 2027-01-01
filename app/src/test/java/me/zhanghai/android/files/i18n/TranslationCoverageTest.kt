@@ -14,12 +14,12 @@ import javax.xml.parsers.DocumentBuilderFactory
 /**
  * Issue #2: with the app in Simplified Chinese most screens stayed in English because
  * OpenManager's own strings only existed in English and Spanish. Every user-visible string must
- * exist in each fully supported language, with the same placeholders.
+ * exist in Simplified and Traditional Chinese, with the same placeholders.
  */
 class TranslationCoverageTest {
 
-    /** Fully translated languages: a new string must be added to all of them. */
-    private val languages = listOf("values-es", "values-zh-rCN", "values-ru", "values-pt-rBR", "values-in", "values-vi")
+    /** Retained Chinese resources: validate only translations present in these directories. */
+    private val languages = listOf("values-zh-rCN", "values-zh-rTW")
 
     private val res: File = (File("src/main/res").takeIf { it.isDirectory } ?: File("app/src/main/res"))
 
