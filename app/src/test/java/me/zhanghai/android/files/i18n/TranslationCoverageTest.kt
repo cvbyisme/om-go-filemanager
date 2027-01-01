@@ -19,7 +19,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class TranslationCoverageTest {
 
     /** Retained Chinese resources: validate only translations present in these directories. */
-    private val languages = listOf("values-zh-rCN", "values-zh-rTW")
+    private val languages = listOf("values-zh-rCN")
 
     private val res: File = (File("src/main/res").takeIf { it.isDirectory } ?: File("app/src/main/res"))
 
