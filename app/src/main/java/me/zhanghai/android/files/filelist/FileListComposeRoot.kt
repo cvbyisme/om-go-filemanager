@@ -64,7 +64,7 @@ private fun FileRow(file: FileItem) {
         Text(if (file.attributes.isDirectory) "▰" else "▱", style = MaterialTheme.typography.titleMedium)
         Column(Modifier.weight(1f)) {
             Text(file.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-            Text(if (file.attributes.isDirectory) "Folder" else android.text.format.Formatter.formatFileSize(context, file.attributes.size), style = MaterialTheme.typography.bodySmall)
+            Text(if (file.attributes.isDirectory) "Folder" else android.text.format.Formatter.formatFileSize(context, file.attributes.size()), style = MaterialTheme.typography.bodySmall)
         }
     }
     HorizontalDivider(Modifier.padding(start = 56.dp))
