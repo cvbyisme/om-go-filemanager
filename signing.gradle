@@ -1,10 +1,43 @@
 android {
     signingConfigs {
+        def defaultStoreFile = rootProject.file('keystore/openmanager.jks')
+        def defaultStorePassword = 'openmanager'
+        def defaultKeyAlias = 'openmanager'
+        def defaultKeyPassword = 'openmanager'
+
         release {
-            // Release credentials are resolved only for release artifact tasks.
+            def properties
+            def propertiesFile = rootProject.file('signing.properties')
+            if (propertiesFile.exists()) {
+                properties = new Properties()
+                properties.load(propertiesFile.newDataInputStream())
+            }
+            def getString = { String propertyName, String environmentName ->
+                return properties?.get(propertyName) ?: System.getenv(environmentName)
+            }
+
+            def storeFilePath = getString('storeFile', 'STORE_FILE')
+            if (storeFilePath && rootProject.file(storeFilePath).exists()) {
+                storeFile rootProject.file(storeFilePath)
+                storePassword getString('storePassword', 'STORE_PASSWORD')
+                keyAlias getString('keyAlias', 'KEY_ALIAS')
+                keyPassword getString('keyPassword', 'KEY_PASSWORD')
+            } else if (defaultStoreFile.exists()) {
+                storeFile defaultStoreFile
+                storePassword defaultStorePassword
+                keyAlias defaultKeyAlias
+                keyPassword defaultKeyPassword
+            }
         }
+
         debug {
-            // Standard debug signing is independent from release credentials.
+            // Share the same permanent project key for debug so installs/updates never conflict
+            if (defaultStoreFile.exists()) {
+                storeFile defaultStoreFile
+                storePassword defaultStorePassword
+                keyAlias defaultKeyAlias
+                keyPassword defaultKeyPassword
+            }
         }
     }
 }

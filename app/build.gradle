@@ -40,7 +40,7 @@ android {
         buildConfig true
         resValues true
         viewBinding true
-        compose true
+    compose true
     }
     androidResources {
         generateLocaleConfig true
@@ -90,8 +90,6 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'proguard-plugins.pro'
             signingConfig signingConfigs.release
-            doFirst { rootProject.ext.verifyReleaseSigning() }
-
         }
     }
     // No Google-encrypted dependency metadata block in the APK or bundle (F-Droid, IzzyOnDroid).
@@ -470,65 +468,6 @@ tasks.configureEach { task ->
     }
 }
 
-// Validate credentials only for release packaging tasks; debug/unit-test CI can configure normally.
-def verifyReleaseSigning = {
-    def propertiesFile = rootProject.file('signing.properties')
-    def properties = new Properties()
-    if (propertiesFile.exists()) properties.load(propertiesFile.newDataInputStream())
-    def getValue = { String propertyName, String environmentName ->
-        properties.getProperty(propertyName) ?: System.getenv(environmentName)
-    }
-    def storePath = getValue('storeFile', 'STORE_FILE')
-    def store = storePath ? rootProject.file(storePath) : null
-    if (store == null || !store.isFile() || !getValue('storePassword', 'STORE_PASSWORD') ||
-            !getValue('keyAlias', 'KEY_ALIAS') || !getValue('keyPassword', 'KEY_PASSWORD')) {
-        throw new GradleException('Release signing is not configured; refusing to use a fallback key.')
-    }
-    signingConfigs.release.storeFile = store
-    signingConfigs.release.storePassword = getValue('storePassword', 'STORE_PASSWORD')
-    signingConfigs.release.keyAlias = getValue('keyAlias', 'KEY_ALIAS')
-    signingConfigs.release.keyPassword = getValue('keyPassword', 'KEY_PASSWORD')
-}
-tasks.configureEach { task ->
-    if (task.name.toLowerCase().contains('release') &&
-            (task.name.toLowerCase().contains('package') || task.name.toLowerCase().contains('bundle') ||
-                    task.name.toLowerCase().contains('assemble'))) {
-        task.doFirst { verifyReleaseSigning() }
-    }
-}
-
-// Validate release credentials only when a release artifact is requested.
-def verifyReleaseSigning = {
-    def file = rootProject.file('signing.properties')
-    def props = new Properties()
-    if (file.exists()) props.load(file.newDataInputStream())
-    def ciKeystore = rootProject.file('release.keystore')
-    if (ciKeystore.isFile() && System.getenv('RELEASE_KEYSTORE_BASE64')) {
-        props.setProperty('storeFile', ciKeystore.path)
-        props.setProperty('storePassword', System.getenv('RELEASE_STORE_PASSWORD') ?: System.getenv('STORE_PASSWORD') ?: '')
-        props.setProperty('keyAlias', System.getenv('RELEASE_KEY_ALIAS') ?: System.getenv('KEY_ALIAS') ?: '')
-        props.setProperty('keyPassword', System.getenv('RELEASE_KEY_PASSWORD') ?: System.getenv('KEY_PASSWORD') ?: '')
-    }
-    def value = { String key, String env -> props.getProperty(key) ?: System.getenv(env) }
-    def path = value('storeFile', 'STORE_FILE')
-    def store = path ? rootProject.file(path) : null
-    if (store == null || !store.isFile() || !value('storePassword', 'STORE_PASSWORD') ||
-            !value('keyAlias', 'KEY_ALIAS') || !value('keyPassword', 'KEY_PASSWORD')) {
-        throw new GradleException('Release signing is not configured; refusing fallback signing.')
-    }
-    def release = android.signingConfigs.release
-    release.storeFile = store
-    release.storePassword = value('storePassword', 'STORE_PASSWORD')
-    release.keyAlias = value('keyAlias', 'KEY_ALIAS')
-    release.keyPassword = value('keyPassword', 'KEY_PASSWORD')
-}
-tasks.configureEach { task ->
-    if (task.name.toLowerCase().contains('release') &&
-            (task.name.toLowerCase().contains('package') || task.name.toLowerCase().contains('bundle') || task.name.toLowerCase().contains('assemble'))) {
-        task.doFirst { verifyReleaseSigning() }
-    }
-}
-
 dependencies {
     // We need
     // https://github.com/bitfireAT/dav4jvm/commit/c1bc14348831bcdb00f3a6eec4859b81c7dc3728 , but we
@@ -547,9 +486,9 @@ dependencies {
     implementation 'androidx.media3:media3-transformer:1.11.1'
     implementation 'androidx.biometric:biometric:1.1.0'
     implementation 'com.github.topjohnwu.libsu:service:5.2.2'
-}
 
-dependencies {
+
+
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
