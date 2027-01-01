@@ -14,6 +14,8 @@
 ## 修改
 
 - 2027-01-01：
+  - 新增独立开发分支 `alpha`；
+  - `README.md` 增加「分支说明」段落。
   - `README.md` 重写为中文，仅保留来源声明与许可证段落；
   - 删除 `README_zh-CN.md`、`README_en.md`；
   - 新增本文件 `NOTICE.md`。

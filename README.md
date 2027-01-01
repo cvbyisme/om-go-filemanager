@@ -22,6 +22,15 @@
 
 本仓库作为独立分支开发，功能与行为可能与上游不同。上游的 Issue、发布包、官网与插件商店均与本仓库无关。
 
+## 分支说明
+
+| 分支 | 用途 |
+| --- | --- |
+| `main` | 基线分支：对应上游 `uamo11/OpenManager` 的 `main`，只保留来源声明等必要改动 |
+| `alpha` | **独立开发分支**：本仓库的功能改动、实验性改动均提交在此分支，日常构建与测试也从这里取 |
+
+当前开发分支：`alpha`（`git clone -b alpha https://github.com/cvbyisme/om-go-filemanager.git`）
+
 ## 许可证
 
 本仓库同样采用 [GNU GPL v3](LICENSE) 或更高版本授权。
