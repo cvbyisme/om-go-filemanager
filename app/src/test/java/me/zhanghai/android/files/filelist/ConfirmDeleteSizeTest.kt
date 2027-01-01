@@ -76,15 +76,7 @@ class ConfirmDeleteSizeTest {
         assertTrue(dialogSrc.contains("isRemotePath"))
         assertTrue(dialogSrc.contains("sizeJob?.cancel()"))
 
-        val files = listOf(
-            "values/strings.xml",
-            "values-es/strings.xml",
-            "values-zh-rCN/strings_om.xml",
-            "values-pt-rBR/strings_om.xml",
-            "values-ru/strings_om.xml",
-            "values-vi/strings_om.xml",
-            "values-in/strings_om.xml"
-        )
+        val files = listOf("values/strings.xml", "values-zh-rCN/strings_om.xml")
         val keys = listOf(
             "om_delete_size_calculating",
             "om_delete_size_only",

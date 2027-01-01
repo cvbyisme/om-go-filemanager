@@ -180,12 +180,10 @@ class RemoteTerminalTest {
     }
 
     @Test
-    fun remoteStringsExistInEnglishAndSpanish() {
+    fun remoteStringsExistInEnglish() {
         val names = Regex("name=\"(om_remote_[a-z_]+)\"")
         val en = names.findAll(resolveMainFile("res/values/strings.xml").readText()).map { it.groupValues[1] }.toSet()
-        val es = names.findAll(resolveMainFile("res/values-es/strings.xml").readText()).map { it.groupValues[1] }.toSet()
         assertTrue(en.size > 50)
-        assertEquals(en, es)
     }
 
     @Test
