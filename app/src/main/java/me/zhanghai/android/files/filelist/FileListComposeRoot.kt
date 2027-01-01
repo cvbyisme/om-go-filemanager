@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import me.zhanghai.android.files.R
 
 /** Initial Compose host for the file-list screen; existing file operations remain Activity-owned. */
@@ -26,7 +25,3 @@ internal fun FileListComposeRoot() {
         }
     }
 }
-
-@Preview(name = "File list M3E phone portrait", showBackground = true, widthDp = 393, heightDp = 873)
-@Composable
-private fun FileListComposePreview() { FileListComposeRoot() }
