@@ -22,7 +22,8 @@ class ComposeStartupStructureTest {
         val postCreate = activity.substringAfter("override fun onPostCreate(")
             .substringBefore("private fun mountComposeFileList(")
         assertTrue(postCreate.contains("mountComposeFileList()"))
-        assertTrue(activity.contains("findViewById<android.widget.FrameLayout>(R.id.panelsFrame)"))
+        assertTrue(activity.contains("mountComposePanel(createComposePanel(fragmentA, 0))"))
+        assertTrue(activity.contains("mountComposePanel(createComposePanel(fragmentB, 1))"))
         assertTrue(activity.contains("DisposeOnViewTreeLifecycleDestroyed"))
     }
 
