@@ -30,7 +30,7 @@ class ComposeStartupStructureTest {
     fun composeDoesNotReplaceActivityPanelCallbacks() {
         val root = source("FileListComposeRoot")
         assertFalse(root.contains("onPathOrStatsChanged ="))
-        assertTrue(root.contains("observeComposePanelItems(refresh)"))
+        assertTrue(root.contains("observeComposeItems(fragment, refresh)"))
         assertTrue(root.contains("unsubscribe()"))
     }
 }

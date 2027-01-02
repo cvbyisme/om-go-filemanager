@@ -395,7 +395,10 @@ open class FileListActivity : AppActivity() {
         paneResizeHandle = findViewById(R.id.paneResizeHandle)
         paneResizeHandle.listener = paneResizeListener
         panelsFrame.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-            if (right - left != oldRight - oldLeft) positionResizeHandle()
+            if (right - left != oldRight - oldLeft) {
+                applyPanelLayout()
+                positionResizeHandle()
+            }
         }
 
         containerA.setOnClickListener { onPanelUserAction(fragmentA) }
@@ -560,16 +563,24 @@ open class FileListActivity : AppActivity() {
         return { removeA(); removeB() }
     }
 
-    private fun mountComposeFileList() {
-        // Keep the XML tree: toolbar bindings and both Fragment containers still own behavior.
-        // onPostCreate runs after the Fragment views have been created by onStart.
-        val host = findViewById<android.widget.FrameLayout>(R.id.panelsFrame)
-        host.addView(androidx.compose.ui.platform.ComposeView(this).apply {
+    private fun createComposePanel(fragment: FileListFragment, index: Int): View =
+        androidx.compose.ui.platform.ComposeView(this).apply {
             setViewCompositionStrategy(
                 androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
             )
-            setContent { FileListComposeRoot(this@FileListActivity) }
-        }, android.widget.FrameLayout.LayoutParams(-1, -1))
+            setContent { FileListComposePanel(this@FileListActivity, fragment, index) }
+        }
+
+    internal fun onComposePanelTouched(index: Int) = onPanelUserAction(panelFragment(index))
+
+    internal fun isComposeSinglePanel(): Boolean = isSinglePanel
+    internal fun observeComposeItems(fragment: FileListFragment, observer: () -> Unit): () -> Unit =
+        fragment.observeComposeItems(observer)
+
+    private fun mountComposeFileList() {
+        containerA.addView(createComposePanel(fragmentA, 0), FrameLayout.LayoutParams(-1, -1))
+        containerB.addView(createComposePanel(fragmentB, 1), FrameLayout.LayoutParams(-1, -1))
+        applyPanelLayout()
     }
 
     override fun onResume() {

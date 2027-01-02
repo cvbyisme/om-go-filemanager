@@ -617,7 +617,21 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         val removeItems = observe(viewModel.fileListLiveData)
         val removePath = observe(viewModel.currentPathLiveData)
-        return { removeItems(); removePath() }
+        val removeSelection = observe(viewModel.selectedFilesLiveData)
+        // ListAdapter updates asynchronously; LiveData may fire before its diff is committed.
+        val adapterObserver = object : androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
+            override fun onChanged() = observer()
+            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = observer()
+            override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = observer()
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int) = observer()
+            override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) = observer()
+        }
+        adapter.registerAdapterDataObserver(adapterObserver)
+        observer()
+        return {
+            removeItems(); removePath(); removeSelection()
+            adapter.unregisterAdapterDataObserver(adapterObserver)
+        }
     }
 
     fun handleSwipeToSelect(position: Int) {
