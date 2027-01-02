@@ -605,6 +605,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     val selectableItemCount: Int
         get() = if (isAdded) adapter.selectableItemCount else 0
+    /** Replace the list surface, not the fragment's action bars or error/progress overlays. */
+    internal fun mountComposePanel(panel: android.view.View) {
+        binding.recyclerView.visibility = android.view.View.GONE
+        binding.contentLayout.addView(panel, 0, android.widget.FrameLayout.LayoutParams(-1, -1))
+        binding.swipeRefreshLayout.visibility = android.view.View.GONE
+    }
+
     internal fun composeVisibleItems(): List<FileItem> = if (::adapter.isInitialized) {
         (0 until adapter.itemCount).mapNotNull { adapter.getItemOrNull(it) }
     } else emptyList()

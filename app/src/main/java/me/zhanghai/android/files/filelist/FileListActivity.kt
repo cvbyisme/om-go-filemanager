@@ -578,8 +578,8 @@ open class FileListActivity : AppActivity() {
         fragment.observeComposeItems(observer)
 
     private fun mountComposeFileList() {
-        containerA.addView(createComposePanel(fragmentA, 0), FrameLayout.LayoutParams(-1, -1))
-        containerB.addView(createComposePanel(fragmentB, 1), FrameLayout.LayoutParams(-1, -1))
+        fragmentA.mountComposePanel(createComposePanel(fragmentA, 0))
+        fragmentB.mountComposePanel(createComposePanel(fragmentB, 1))
         applyPanelLayout()
     }
 
